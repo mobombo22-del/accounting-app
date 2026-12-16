@@ -104,7 +104,7 @@
     var title = inv.type === 'sale' ? 'فاتورة بيع' : 'فاتورة شراء';
     var docNo = (inv.type === 'sale' ? d.settings.salePrefix : d.settings.purPrefix) + inv.no;
     var rows = inv.lines.map(function (l, i) {
-      return '<tr><td class="num">' + (i + 1) + '</td><td>' + App.itemNameHTML(l.name, (App.item(d, l.itemId) || {}).size) + '</td>' +
+      return '<tr><td class="num" style="vertical-align:top">' + (i + 1) + '</td><td>' + App.itemNameHTML(l.name, (App.item(d, l.itemId) || {}).size) + '</td>' +
         '<td class="num">' + App.qty(l.qty) + '</td>' +
         '<td class="num">' + App.money(l.price) + '</td>' +
         '<td class="num">' + App.money((Number(l.qty) || 0) * (Number(l.price) || 0)) + '</td></tr>';
@@ -266,6 +266,7 @@
       return String(value || '').toLowerCase()
         .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
         .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+        .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
         .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
         .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
         .replace(/\s+/g, ' ').trim();
@@ -276,9 +277,16 @@
       return itemFilters[i];
     }
 
-    function filterOptions(key) {
+    function filterOptions(key, i) {
       var values = {};
+      var filters = filterFor(i);
+      var order = ['line', 'size', 'height'];
+      var keyIndex = order.indexOf(key);
       d.items.forEach(function (it) {
+        for (var j = 0; j < keyIndex; j++) {
+          var prior = order[j];
+          if (filters[prior] && normalizeSearch(it[prior]) !== normalizeSearch(filters[prior])) return;
+        }
         var value = it[key];
         if (value !== null && value !== undefined && String(value).trim()) values[String(value)] = true;
       });
@@ -291,11 +299,20 @@
 
     function filterSelectHTML(i, key, label) {
       var filters = filterFor(i);
-      var options = filterOptions(key);
-      return '<select class="input item-filter" data-k="itemFilter" data-i="' + i + '" data-filter="' + key + '" aria-label="' + label + '">' +
+      var options = filterOptions(key, i);
+      var direction = key === 'size' ? 'ltr' : 'rtl';
+      return '<select class="input item-filter" data-k="itemFilter" data-i="' + i + '" data-filter="' + key + '" aria-label="' + label + '" dir="' + direction + '">' +
         '<option value="">' + label + '</option>' + options.map(function (value) {
           return '<option value="' + esc(value) + '"' + (String(filters[key]) === value ? ' selected' : '') + '>' + esc(value) + '</option>';
         }).join('') + '</select>';
+    }
+
+    function refreshFilterRow(i, changedKey) {
+      var order = ['line', 'size', 'height'];
+      var filters = filterFor(i);
+      for (var j = order.indexOf(changedKey) + 1; j < order.length; j++) filters[order[j]] = '';
+      var row = linesEl.querySelector('.line-row[data-i="' + i + '"] .item-filter-row');
+      if (row) row.innerHTML = filterSelectHTML(i, 'line', 'النوع') + filterSelectHTML(i, 'size', 'المقاس') + filterSelectHTML(i, 'height', 'الارتفاع');
     }
 
     function matchingItems(query, i) {
@@ -449,6 +466,7 @@
       var key = el.getAttribute('data-filter');
       if (isNaN(i) || !key || !draft.lines[i]) return;
       filterFor(i)[key] = el.value;
+      refreshFilterRow(i, key);
       updateItemMatches(i, itemQueries[i] || '');
     });
 
