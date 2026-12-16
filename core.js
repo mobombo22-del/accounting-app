@@ -196,6 +196,42 @@
     return d;
   };
 
+  // Rename only the known seeded mattress rows in a stored catalog.
+  App.migrateSeededCatalogLabels = function (d) {
+    if (!d || !Array.isArray(d.items) || !Array.isArray(App.DEFAULT_ITEMS)) return false;
+    var changes = {
+      satin: { oldLine: 'ستانيل', newLine: 'ستايل', oldName: 'ستانيل', newName: 'ستايل' },
+      cover: { oldLine: 'كوفرت', newLine: 'كمفرت', oldName: 'كوفرت', newName: 'كمفرت' },
+      medcover: { oldLine: 'طبي كوفرت', newLine: 'طبي كمفرت', oldName: 'طبي كوفرت', newName: 'طبي كمفرت' },
+      nati: { oldLine: 'ناتي', newLine: 'تاكي', oldName: 'ناتي', newName: 'تاكي' }
+    };
+    var seeded = Object.create(null);
+    App.DEFAULT_ITEMS.forEach(function (row, i) {
+      var change = null;
+      if (row.code.indexOf('FS-SATIN-') === 0) change = changes.satin;
+      else if (row.code.indexOf('FS-COVER-') === 0) change = changes.cover;
+      else if (row.code.indexOf('FS-MEDCOVER-') === 0) change = changes.medcover;
+      else if (row.code.indexOf('FS-NATI-') === 0) change = changes.nati;
+      if (change) seeded[row.code] = { id: 'itm-' + i, change: change };
+    });
+    var changed = false;
+    d.items.forEach(function (item) {
+      if (!item || !item.code) return;
+      var seed = seeded[item.code];
+      if (!seed || item.id !== seed.id) return;
+      var change = seed.change;
+      if (item.line === change.oldLine) {
+        item.line = change.newLine;
+        changed = true;
+      }
+      if (typeof item.name === 'string' && item.name.indexOf(change.oldName) !== -1) {
+        item.name = item.name.split(change.oldName).join(change.newName);
+        changed = true;
+      }
+    });
+    return changed;
+  };
+
   App.load = function () {
     var raw = null;
     try { raw = g.localStorage && g.localStorage.getItem(App.KEY); } catch (e) { raw = null; }
@@ -204,7 +240,8 @@
         var parsed = JSON.parse(raw);
         var oldCompanyName = parsed && parsed.company && parsed.company.name;
         var loaded = App.migrate(parsed);
-        if (oldCompanyName === 'moragab') App.save(loaded);
+        var catalogChanged = App.migrateSeededCatalogLabels(loaded);
+        if (oldCompanyName === 'moragab' || catalogChanged) App.save(loaded);
         return loaded;
       } catch (e) { /* بيانات تالفة: نبدأ من جديد */ }
     }
