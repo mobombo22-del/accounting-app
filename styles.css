@@ -54,11 +54,6 @@ input,select,textarea{font-family:inherit;font-size:1rem}
   background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;
   width:40px;height:40px;font-size:1.2rem;cursor:pointer
 }
-.sample-bar{
-  margin-top:8px;background:rgba(255,255,255,.14);border-radius:10px;
-  padding:6px 10px;font-size:.82rem;display:flex;gap:8px;align-items:center;justify-content:space-between
-}
-.sample-bar .link-btn{color:#ffe6c2}
 
 /* -------------------------------- التابات -------------------------------- */
 .tabs{
@@ -66,15 +61,22 @@ input,select,textarea{font-family:inherit;font-size:1rem}
   display:flex;gap:6px;overflow-x:auto;
   padding:8px 10px;background:var(--bg);
   border-bottom:1px solid var(--line);
-  scrollbar-width:none;
+  scrollbar-width:thin;scrollbar-color:#aab7b4 var(--bg);
+  box-shadow:inset 9px 0 8px -8px rgba(15,92,77,.42),inset -9px 0 8px -8px rgba(15,92,77,.42);
 }
-.tabs::-webkit-scrollbar{display:none}
+.tabs::-webkit-scrollbar{height:5px}
+.tabs::-webkit-scrollbar-thumb{background:#aab7b4;border-radius:8px}
+.tabs::-webkit-scrollbar-track{background:var(--bg)}
 .tab{
   flex:0 0 auto;border:1px solid var(--line);background:var(--card);
   color:var(--ink);border-radius:999px;padding:7px 13px;font-size:.88rem;
   cursor:pointer;white-space:nowrap
 }
 .tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+@media(max-width:600px){
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding:8px 10px}
+  .tab{min-width:0;white-space:normal;text-align:center;line-height:1.25;padding:7px 3px;font-size:.78rem;border-radius:10px}
+}
 
 /* -------------------------------- التخطيط -------------------------------- */
 .view{padding:12px 12px 40px;max-width:820px;margin:0 auto}
@@ -217,8 +219,9 @@ table.tbl tr:last-child td{border-bottom:0}
 .tot-box{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
 .tot-box .tr{display:flex;justify-content:space-between;padding:3px 0;font-size:.92rem}
 .tot-box .tr.big{font-weight:800;font-size:1.05rem;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
-@media(max-width:420px){
-  .line-row{grid-template-columns:1.3fr .55fr .75fr .75fr 30px}
+@media(max-width:600px){
+  .line-row{grid-template-columns:repeat(3,minmax(0,1fr)) 34px;align-items:stretch}
+  .line-row > .item-picker{grid-column:1/-1}
 }
 
 /* ------------------------------ التقارير ------------------------------ */
@@ -245,3 +248,21 @@ table.tbl tr:last-child td{border-bottom:0}
   a{text-decoration:none;color:#000}
 }
 .print-only{display:none}
+
+/* Searchable invoice item picker */
+.item-picker{min-width:0;position:relative}
+.item-selected{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 6px;padding:7px 8px;border-radius:8px;background:var(--soft)}
+.item-selected strong{font-size:.85rem}
+.item-search-results{position:relative;z-index:8}
+.item-search-list{max-height:240px;overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 5px 16px rgba(0,0,0,.09)}
+.item-match{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);text-align:right;cursor:pointer}
+.item-match:last-child{border-bottom:0}
+.item-match:active{background:var(--soft)}
+.item-match-main{display:flex;min-width:0;flex-direction:column;gap:2px}
+.item-match-main strong{font-size:.84rem}
+.item-match-main .tiny{overflow-wrap:anywhere}
+.item-match-prices{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;font-size:.75rem;white-space:nowrap}
+.item-search-empty,.item-search-more{padding:8px 10px;font-size:.78rem;color:var(--muted)}
+.wa-send-button{min-height:52px;font-size:.95rem;padding:10px 8px}
+
+.size-ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
