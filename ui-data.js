@@ -20,7 +20,7 @@
         '<div class="row between" style="margin-bottom:8px">' +
           '<h3 style="margin:0">المخزون</h3>' +
           '<div class="actions">' +
-            '<button class="btn sm ghost" data-act="price-import">استيراد قائمة الأسعار</button>' +
+            '<button class="btn sm ghost" data-act="price-import" aria-label="استيراد ملف قائمة الأسعار بصيغة JSON">استيراد قائمة الأسعار</button>' +
             '<button class="btn sm" data-act="item-new">+ صنف</button>' +
           '</div>' +
         '</div>' +
@@ -29,13 +29,14 @@
           '<div class="kpi"><div class="k">قيمة المخزون بسعر الشراء</div><div class="v">' + App.money(totalValue) + '</div></div>' +
         '</div>' +
       '</div>' +
+      '<div class="hint" style="margin:-2px 0 10px">استورد ملف قائمة الأسعار بصيغة JSON. على الهاتف اختر الملف من مجلد «التنزيلات». بعد الاستيراد تُحفظ التعديلات في متصفح هذا الجهاز.</div>' +
       '<div class="card">' +
         (rows.length ? '<div class="table-wrap"><table class="tbl">' +
           '<thead><tr><th>الصنف</th><th class="num">شراء</th><th class="num">بيع</th><th class="num">المتاح</th><th class="num">القيمة</th><th></th></tr></thead>' +
           '<tbody>' + rows.map(function (r) {
             var it = r.item;
             return '<tr>' +
-              '<td><div style="font-weight:600">' + esc(it.name) + '</div><div class="tiny muted">' + esc(it.code || '') + (it.unit ? ' · ' + esc(it.unit) : '') + '</div></td>' +
+              '<td><div style="font-weight:600">' + App.itemNameHTML(it.name, it.size) + '</div><div class="tiny muted">' + esc(it.code || '') + (it.unit ? ' · ' + esc(it.unit) : '') + '</div></td>' +
               '<td class="num">' + App.money(it.purchasePrice) + '</td>' +
               '<td class="num">' + App.money(it.salePrice) + '</td>' +
               '<td class="num">' + (r.qty < 0 ? '<span class="pill bad">' + App.qty(r.qty) + '</span>' : App.qty(r.qty)) + '</td>' +
@@ -85,7 +86,10 @@
       code: String(r.code || '').trim(),
       unit: String(r.unit || 'قطعة').trim() || 'قطعة',
       salePrice: sale,
-      purchasePrice: buy
+      purchasePrice: buy,
+      line: String(r.line || '').trim(),
+      size: String(r.size || '').trim(),
+      height: Number(r.height) || 0
     };
   }
 
@@ -99,7 +103,11 @@
     var input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json,application/json';
-    input.style.display = 'none';
+    input.setAttribute('aria-label', 'اختيار ملف قائمة الأسعار بصيغة JSON');
+    input.setAttribute('title', 'اختَر ملف JSON من مجلد التنزيلات');
+    input.style.position = 'fixed';
+    input.style.left = '-9999px';
+    input.style.opacity = '0';
     document.body.appendChild(input);
     input.addEventListener('change', function () {
       var f = input.files && input.files[0];
@@ -109,12 +117,12 @@
         input.remove();
         var parsed = null;
         try { parsed = JSON.parse(String(reader.result)); }
-        catch (e) { self.toast('الملف مش JSON صحيح', true); return; }
+        catch (e) { self.toast('الملف غير صالح. اختَر ملف JSON لقائمة الأسعار من مجلد التنزيلات.', true); return; }
         var list = Array.isArray(parsed) ? parsed
           : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
-        if (!list) { self.toast('الملف مش قائمة أسعار صحيحة', true); return; }
+        if (!list) { self.toast('محتوى الملف غير صحيح. اختَر ملف قائمة أسعار بصيغة JSON.', true); return; }
         var rows = list.map(priceRow).filter(Boolean);
-        if (!rows.length) { self.toast('مفيش أصناف صالحة في الملف', true); return; }
+        if (!list.length || rows.length !== list.length) { self.toast('قائمة الأسعار غير مكتملة أو غير صالحة. تأكد من وجود كود واسم وسعر لكل صنف.', true); return; }
         var existing = 0;
         rows.forEach(function (r) { if (itemByCode(self.d, r.code)) existing++; });
         var msg = 'هيتضاف ' + (rows.length - existing) + ' صنف جديد' +
@@ -127,24 +135,32 @@
             if (it) {
               it.name = r.name;
               it.unit = r.unit;
-              if (r.salePrice) it.salePrice = r.salePrice;
+              if (r.salePrice != null) it.salePrice = r.salePrice;
               if (r.purchasePrice) it.purchasePrice = r.purchasePrice;
+              if (r.line) it.line = r.line;
+              if (r.size) it.size = r.size;
+              if (r.height) it.height = r.height;
               updated++;
             } else {
               App.saveItem(self.d, {
                 code: r.code, name: r.name, unit: r.unit,
-                salePrice: r.salePrice, purchasePrice: r.purchasePrice, openingQty: 0
+                salePrice: r.salePrice, purchasePrice: r.purchasePrice, line: r.line, size: r.size, height: r.height, openingQty: 0
               });
               added++;
             }
           });
           self.save();
-          self.toast('تم استيراد ' + added + ' صنف وتحديث ' + updated);
           self.render();
+          self.sheet({
+            title: 'تم استيراد قائمة الأسعار',
+            html: '<p>أُضيف <strong>' + added + '</strong> صنف، وتم تحديث <strong>' + updated + '</strong> صنف.</p>',
+            submit: 'تم',
+            onSubmit: function () {}
+          });
         }, 'نعم، استورد');
       };
-      reader.onerror = function () { input.remove(); self.toast('تعذّر قراءة الملف', true); };
-      reader.readAsText(f);
+      reader.onerror = function () { input.remove(); self.toast('تعذّرت قراءة الملف. جرّب اختيار ملف JSON من مجلد التنزيلات مرة أخرى.', true); };
+      reader.readAsText(f, 'UTF-8');
     });
     input.click();
   };
