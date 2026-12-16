@@ -62,8 +62,6 @@
     var d = self.d;
     var hc = document.getElementById('hdr-company');
     if (hc) hc.textContent = (d.company && d.company.name) || 'moragab';
-    var bar = document.getElementById('sample-bar');
-    if (bar) bar.hidden = !d.settings.sample;
 
     var tabs = document.getElementById('tabs');
     if (tabs) {
@@ -98,7 +96,6 @@
       case 'back': if (history.length > 1) history.back(); else self.go('home'); break;
       case 'close-modal': self.closeSheet(); break;
       case 'print': window.print(); break;
-      case 'clear-sample': self.clearSample(); break;
       case 'copy': self.copyText(el.getAttribute('data-src') ? document.getElementById(el.getAttribute('data-src')).value : ''); break;
       case 'share-wa': self.shareWa(el.getAttribute('data-src') ? document.getElementById(el.getAttribute('data-src')).value : ''); break;
       case 'noop': break;
@@ -236,21 +233,10 @@
   };
 
   UI.shareWa = function (txt) {
-    if (!txt) return;
+    if (!txt) { this.toast('نص الفاتورة غير موجود', true); return; }
     var url = 'https://wa.me/?text=' + encodeURIComponent(txt);
-    window.open(url, '_blank');
-  };
-
-  UI.clearSample = function () {
-    var self = this;
-    self.confirm('هيتشال كل البيانات التجريبية وتبدأ بدفاتر فاضية. متأكد؟', function () {
-      var fresh = App.blank();
-      fresh.settings.sample = false;
-      self.d = fresh;
-      self.save();
-      self.toast('تم مسح البيانات التجريبية');
-      self.go('home');
-    }, 'نعم، امسح');
+    var opened = window.open(url, '_blank');
+    if (!opened) window.location.href = url;
   };
 
   /* ------------------------------ الرئيسية ------------------------------ */
@@ -414,8 +400,7 @@
     document.getElementById('btn-reset').addEventListener('click', function () {
       self.confirm('هيتشال كل حاجة: الفواتير والقيود والأصناف والعملاء والمصروفات. متأكد؟', function () {
         var fresh = App.blank();
-        fresh.settings.sample = false;
-        self.d = fresh;
+          self.d = fresh;
         self.save();
         self.toast('تم مسح كل البيانات');
         self.go('home');
