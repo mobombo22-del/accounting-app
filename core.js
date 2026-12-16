@@ -155,7 +155,7 @@
   App.blank = function () {
     return {
       v: App.VERSION,
-      company: { name: 'moragab', phone: '', address: '' },
+      company: { name: 'five stars company', phone: '', address: '' },
       settings: {
         currency: 'ج.م',
         taxEnabled: false,
@@ -186,6 +186,7 @@
     Object.keys(b.settings).forEach(function (k) { if (d.settings[k] === undefined) d.settings[k] = b.settings[k]; });
     Object.keys(b.seq).forEach(function (k) { if (typeof d.seq[k] !== 'number') d.seq[k] = 0; });
     if (!Array.isArray(d.accounts) || !d.accounts.length) d.accounts = b.accounts;
+    if (d.company && d.company.name === 'moragab') d.company.name = 'five stars company';
     d.v = App.VERSION;
     return d;
   };
@@ -194,7 +195,13 @@
     var raw = null;
     try { raw = g.localStorage && g.localStorage.getItem(App.KEY); } catch (e) { raw = null; }
     if (raw) {
-      try { return App.migrate(JSON.parse(raw)); } catch (e) { /* بيانات تالفة: نبدأ من جديد */ }
+      try {
+        var parsed = JSON.parse(raw);
+        var oldCompanyName = parsed && parsed.company && parsed.company.name;
+        var loaded = App.migrate(parsed);
+        if (oldCompanyName === 'moragab') App.save(loaded);
+        return loaded;
+      } catch (e) { /* بيانات تالفة: نبدأ من جديد */ }
     }
     var fresh = App.blank();
     return fresh;

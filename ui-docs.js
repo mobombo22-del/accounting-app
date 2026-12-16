@@ -120,7 +120,7 @@
         '<div class="doc-head">' +
           '<div><div class="doc-title">' + title + '</div><div class="small muted">رقم ' + esc(docNo) + '</div></div>' +
           '<div class="doc-meta">' +
-            '<div style="font-weight:700;color:var(--ink)">' + esc(d.company.name || '') + '</div>' +
+            '<div style="font-weight:700;color:var(--ink)">' + esc(d.company.name || 'five stars company') + '</div>' +
             (d.company.phone ? '<div>' + esc(d.company.phone) + '</div>' : '') +
             (d.company.address ? '<div>' + esc(d.company.address) + '</div>' : '') +
             '<div>' + esc(App.dateAr(inv.date)) + '</div>' +

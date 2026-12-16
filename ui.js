@@ -60,8 +60,6 @@
   UI.render = function () {
     var self = this;
     var d = self.d;
-    var hc = document.getElementById('hdr-company');
-    if (hc) hc.textContent = (d.company && d.company.name) || 'moragab';
 
     var tabs = document.getElementById('tabs');
     if (tabs) {
@@ -286,7 +284,7 @@
         '</div>' +
         '<div class="hint">صافي الربح = المبيعات − تكلفة المبيعات − المصروفات</div>' +
       '</div>' +
-      '<div class="card">' +
+      '<div class="card dashboard-quick-actions">' +
         '<h3>إجراءات سريعة</h3>' +
         '<div class="row">' + acts.map(function (a) {
           return '<button class="btn sm ' + a.cls + '" data-act="go" data-view="' + a.v + '"' + (a.id ? ' data-id="' + a.id + '"' : '') + '>' + esc(a.t) + '</button>';
@@ -372,7 +370,7 @@
     document.getElementById('company-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;
-      d.company.name = f.name.value.trim() || 'moragab';
+      d.company.name = f.name.value.trim() || 'five stars company';
       d.company.phone = f.phone.value.trim();
       d.company.address = f.address.value.trim();
       self.save();

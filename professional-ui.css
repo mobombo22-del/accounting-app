@@ -1,0 +1,256 @@
+/* Optional, presentation-only overrides for the accounting app. */
+:root {
+  --bg: #f4f6f5;
+  --card: #ffffff;
+  --ink: #1c2b27;
+  --muted: #5d6d67;
+  --brand: #0f5c4d;
+  --brand-dark: #08473b;
+  --accent: #0f5c4d;
+  --line: #dce5e1;
+  --soft: #eef3f1;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(24, 47, 39, .055);
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.55;
+}
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.22rem; }
+h3 { font-size: 1.08rem; }
+
+.app-header {
+  padding: 12px 16px 10px;
+  box-shadow: 0 1px 6px rgba(15, 45, 36, .12);
+}
+.hdr-app { font-size: .84rem; }
+.hdr-company { font-size: 1.12rem; }
+.hdr-btn { width: 46px; height: 46px; }
+.tabs {
+  top: 68px;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom-color: #e4ebe8;
+}
+.tab {
+  min-height: 44px;
+  padding: 8px 15px;
+  font-size: .92rem;
+  border-color: transparent;
+  background: #fff;
+}
+.tab.on { box-shadow: 0 2px 5px rgba(15, 92, 77, .14); }
+
+.view { padding: 16px 14px 44px; }
+.card {
+  padding: 16px;
+  margin-bottom: 14px;
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.card.tight { padding: 12px; }
+.card-h { margin-bottom: 12px; }
+.row { gap: 10px; }
+.grid2, .grid3 { gap: 10px; }
+
+.btn {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+.btn.sm {
+  min-height: 46px;
+  padding: 9px 13px;
+  font-size: .95rem;
+}
+.icon-btn { width: 42px; height: 42px; }
+.link-btn { min-height: 40px; padding: 6px 2px; font-size: .92rem; }
+
+.field { margin-bottom: 13px; }
+.field > label { font-size: .9rem; margin-bottom: 6px; }
+.input, select.input, textarea.input {
+  min-height: 48px;
+  border-color: #d6e0dc;
+  border-radius: 11px;
+  padding: 11px 13px;
+}
+.hint { font-size: .86rem; line-height: 1.5; }
+.small { font-size: .92rem; }
+.tiny { font-size: .82rem; }
+
+.kpis { gap: 10px; }
+.kpi {
+  min-width: 0;
+  padding: 13px 14px;
+  border-color: #e0e8e4;
+  box-shadow: 0 1px 3px rgba(24, 47, 39, .035);
+}
+.kpi .k { font-size: .86rem; line-height: 1.45; }
+.kpi .v { font-size: 1.28rem; line-height: 1.35; }
+
+/* The first summary is the current position; the card below is the month. */
+#page > .kpis:first-child::before {
+  content: "ملخص الحسابات";
+  grid-column: 1 / -1;
+  margin: 1px 2px 0;
+  color: var(--ink);
+  font-size: 1.14rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.dashboard-quick-actions > .row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.dashboard-quick-actions > .row > .btn { width: 100%; min-width: 0; }
+.dashboard-quick-actions > .row > .btn:first-child {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  font-size: 1.03rem;
+}
+
+.list-item { padding: 13px 4px; }
+.list-item .li-title { font-size: 1rem; }
+.list-item .li-sub { font-size: .86rem; }
+
+/* Invoice editing: keep all controls readable and reachable on a phone. */
+#btn-add-line { min-height: 48px; }
+#btn-save-inv { min-height: 54px; }
+#btn-add-partner { min-height: 48px; }
+.line-row {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .55fr) minmax(0, .75fr) minmax(0, .75fr) 38px;
+  gap: 6px;
+  padding: 10px 0;
+}
+.line-row .lbl { font-size: .8rem; margin-bottom: 4px; }
+.line-row .input {
+  min-height: 44px;
+  padding: 7px 6px;
+  font-size: 16px;
+}
+.line-row .del {
+  width: 38px;
+  height: 44px;
+  padding: 0;
+  border-radius: 9px;
+  background: #f8eeee;
+}
+.line-tot { font-size: .9rem; }
+.tot-box {
+  padding: 13px;
+  border: 1px solid #e1e9e5;
+  background: #f5f8f6;
+}
+.tot-box .tr { padding: 5px 0; font-size: .98rem; }
+.tot-box .tr.big {
+  margin-top: 7px;
+  padding: 10px 8px 2px;
+  border-top: 2px solid var(--brand);
+  color: var(--brand-dark);
+  font-size: 1.12rem;
+}
+
+/* The name and phone form the invoice header; the outlined slot is ready for a logo. */
+.doc {
+  padding: 18px;
+  border-color: #d7e0dc;
+  box-shadow: 0 2px 9px rgba(24, 47, 39, .045);
+}
+.doc-head {
+  position: relative;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--brand);
+  gap: 12px;
+}
+.doc-title { font-size: 1.28rem; }
+.doc-meta {
+  position: relative;
+  min-width: 0;
+  padding-right: 72px;
+  text-align: right;
+  font-size: .9rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.doc-meta > div:first-child { font-size: 1.05rem; font-weight: 750 !important; }
+.doc-meta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 58px;
+  height: 58px;
+  border: 1px dashed #b8c8c1;
+  border-radius: 9px;
+  background: #fbfcfb;
+}
+.doc-parties { gap: 12px; font-size: .96rem; }
+.doc-parties .lbl { font-size: .84rem; }
+.doc-totals {
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #e0e8e4;
+  border-radius: 12px;
+  background: #fafcfb;
+}
+.doc-totals .tr { font-size: .98rem; padding: 3px 0; }
+.doc-totals .tr.total {
+  padding: 10px;
+  border-top: 2px solid var(--brand);
+  border-radius: 8px;
+  background: #edf4f1;
+  color: var(--brand-dark);
+  font-size: 1.12rem;
+}
+table.tbl th, table.tbl td { border-bottom-color: #d7e0dc; }
+table.tbl th { background: #f0f4f2; font-size: .86rem; }
+.doc-sign { margin-top: 34px; font-size: .9rem; }
+
+@media (max-width: 420px) {
+  .view { padding-inline: 12px; }
+  .card { padding: 14px; }
+  .card.tight { padding: 11px; }
+  .line-row {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, .55fr) minmax(0, .75fr) minmax(0, .75fr) 36px;
+    gap: 5px;
+  }
+  .line-row .input { padding-inline: 4px; }
+  .doc { padding: 14px; }
+  .doc-head { gap: 8px; }
+  .doc-title { font-size: 1.12rem; }
+  .doc-meta { padding-right: 68px; font-size: .84rem; }
+  .doc-meta > div:first-child { font-size: .98rem; }
+  .doc-meta::before { width: 54px; height: 54px; }
+  .doc-parties { gap: 8px; }
+  table.tbl { min-width: 540px; }
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .doc {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .doc-head { padding-bottom: 12px; }
+  .doc-meta::before { border-color: #b8b8b8; }
+  .doc-totals { background: #fff; border: 0; padding: 8px 0; }
+  .doc-totals .tr.total {
+    border: 2px solid #0f5c4d;
+    background: #f0f4f2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  table.tbl th, table.tbl td { border-bottom: 1px solid #aaa; }
+  table.tbl th {
+    background: #f0f4f2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
