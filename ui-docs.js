@@ -260,44 +260,84 @@
     App.stock(d).forEach(function (r) { stockMap[r.id] = r.qty; });
 
     var itemQueries = {};
+    var itemFilters = {};
 
     function normalizeSearch(value) {
       return String(value || '').toLowerCase()
         .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
         .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
-        .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+        .replace(/\s+/g, ' ').trim();
     }
 
-    function matchingItems(query) {
-      var q = normalizeSearch(query);
-      if (!q) return [];
+    function filterFor(i) {
+      if (!itemFilters[i]) itemFilters[i] = { line: '', size: '', height: '' };
+      return itemFilters[i];
+    }
+
+    function filterOptions(key) {
+      var values = {};
+      d.items.forEach(function (it) {
+        var value = it[key];
+        if (value !== null && value !== undefined && String(value).trim()) values[String(value)] = true;
+      });
+      return Object.keys(values).sort(function (a, b) {
+        var an = Number(a), bn = Number(b);
+        if (isFinite(an) && isFinite(bn)) return an - bn;
+        return a.localeCompare(b, 'ar');
+      });
+    }
+
+    function filterSelectHTML(i, key, label) {
+      var filters = filterFor(i);
+      var options = filterOptions(key);
+      return '<select class="input item-filter" data-k="itemFilter" data-i="' + i + '" data-filter="' + key + '" aria-label="' + label + '">' +
+        '<option value="">' + label + '</option>' + options.map(function (value) {
+          return '<option value="' + esc(value) + '"' + (String(filters[key]) === value ? ' selected' : '') + '>' + esc(value) + '</option>';
+        }).join('') + '</select>';
+    }
+
+    function matchingItems(query, i) {
+      var tokens = normalizeSearch(query).split(' ').filter(Boolean);
+      var filters = filterFor(i);
+      if (!tokens.length && !filters.line && !filters.size && !filters.height) return [];
       return d.items.filter(function (it) {
+        if (filters.line && normalizeSearch(it.line) !== normalizeSearch(filters.line)) return false;
+        if (filters.size && normalizeSearch(it.size) !== normalizeSearch(filters.size)) return false;
+        if (filters.height && normalizeSearch(it.height) !== normalizeSearch(filters.height)) return false;
         var size = String(it.size || '');
         var searchFields = [it.name, it.code, size, it.line, it.height];
-        if ((q.indexOf('*') >= 0 || q.indexOf('/') >= 0) && /\/2$/.test(size)) {
+        if (/\/2$/.test(size)) {
           var width = size.match(/^(\d{2,3})\*/);
           searchFields.push(size.replace(/\/2$/, '/200'));
           if (width) searchFields.push(width[1] + '*200');
         }
-        var text = normalizeSearch(searchFields.join(' '));
-        return text.indexOf(q) >= 0;
+        var fields = searchFields.map(normalizeSearch);
+        return tokens.every(function (token) {
+          return fields.some(function (field) { return field.indexOf(token) >= 0; });
+        });
       }).sort(function (a, b) { return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); });
     }
 
     function itemMatchesHTML(i, query) {
-      if (!normalizeSearch(query)) return '';
-      var matches = matchingItems(query);
-      if (!matches.length) return '<div class="item-search-empty">مفيش أصناف مطابقة. جرّب الاسم أو الكود أو المقاس.</div>';
+      var filters = filterFor(i);
+      var active = !!normalizeSearch(query) || !!filters.line || !!filters.size || !!filters.height;
+      if (!active) return '';
+      var matches = matchingItems(query, i);
+      if (!matches.length) return '<div class="item-search-empty">مفيش أصناف مطابقة. جرّب تغيير البحث أو الفلاتر.</div>';
       var shown = matches.slice(0, 12);
       return '<div class="item-search-list" role="listbox" aria-label="نتائج البحث عن الأصناف">' +
         shown.map(function (it) {
+          var details = [it.size ? '<bdi dir="ltr" class="size-ltr">' + esc(it.size) + '</bdi>' : '', it.height ? esc(it.height) + ' سم' : ''].filter(Boolean).join(' · ');
+          var priceLabel = isSale ? 'بيع ' + App.money(it.salePrice) : 'شراء ' + App.money(it.purchasePrice);
           return '<button class="item-match" type="button" role="option" data-act="item-pick" data-i="' + i + '" data-item-id="' + esc(it.id) + '">' +
             '<span class="item-match-main"><strong>' + App.itemNameHTML(it.name, it.size) + '</strong>' +
-              '<span class="tiny muted">' + '<bdi dir="ltr">' + esc([it.code, it.size, it.height ? it.height + ' cm' : ''].filter(Boolean).join(' · ')) + '</bdi>' + '</span></span>' +
-            '<span class="item-match-prices"><span>بيع ' + App.money(it.salePrice) + '</span><span>شراء ' + App.money(it.purchasePrice) + '</span></span>' +
+              '<span class="tiny muted">' + details + '</span></span>' +
+            '<span class="item-match-prices"><span>' + priceLabel + '</span></span>' +
           '</button>';
         }).join('') +
-        (matches.length > shown.length ? '<div class="item-search-more">أول ' + shown.length + ' من ' + matches.length + ' نتيجة. اكتب مزيدًا لتضييق البحث.</div>' : '') +
+        (matches.length > shown.length ? '<div class="item-search-more">أول ' + shown.length + ' من ' + matches.length + ' نتيجة. ضيّق البحث أو استخدم الفلاتر.</div>' : '') +
       '</div>';
     }
 
@@ -314,6 +354,7 @@
       var query = itemQueries[i] || '';
       return '<div class="line-row" data-i="' + i + '">' +
         '<div class="item-picker"><span class="lbl">الصنف</span>' + selectedItemHTML(l, i) +
+          '<div class="item-filter-row">' + filterSelectHTML(i, 'line', 'النوع') + filterSelectHTML(i, 'size', 'المقاس') + filterSelectHTML(i, 'height', 'الارتفاع') + '</div>' +
           '<input class="input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" data-k="itemSearch" data-i="' + i + '" ' +
             'aria-label="ابحث عن الصنف بالاسم أو الكود أو المقاس" placeholder="' + (l.itemId ? 'ابحث لتغيير الصنف' : 'اكتب الاسم أو الكود أو المقاس') + '" value="' + esc(query) + '">' +
           '<div id="item-matches-' + i + '" class="item-search-results">' + itemMatchesHTML(i, query) + '</div>' +
@@ -399,6 +440,16 @@
       } else if (k === 'desc') {
         draft.lines[i].desc = el.value;
       }
+    });
+
+    linesEl.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.getAttribute('data-k') !== 'itemFilter') return;
+      var i = Number(el.getAttribute('data-i'));
+      var key = el.getAttribute('data-filter');
+      if (isNaN(i) || !key || !draft.lines[i]) return;
+      filterFor(i)[key] = el.value;
+      updateItemMatches(i, itemQueries[i] || '');
     });
 
     linesEl.addEventListener('click', function (e) {

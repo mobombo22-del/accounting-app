@@ -254,6 +254,8 @@ table.tbl tr:last-child td{border-bottom:0}
 .item-selected{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 6px;padding:7px 8px;border-radius:8px;background:var(--soft)}
 .item-selected strong{font-size:.85rem}
 .item-search-results{position:relative;z-index:8}
+.item-filter-row{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:4px;margin:4px 0}
+.item-filter{min-width:0;padding:6px 5px;min-height:34px;font-size:.76rem}
 .item-search-list{max-height:240px;overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 5px 16px rgba(0,0,0,.09)}
 .item-match{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);text-align:right;cursor:pointer}
 .item-match:last-child{border-bottom:0}
