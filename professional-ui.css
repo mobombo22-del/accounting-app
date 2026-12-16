@@ -216,9 +216,10 @@ table.tbl th { background: #f0f4f2; font-size: .86rem; }
   .card { padding: 14px; }
   .card.tight { padding: 11px; }
   .line-row {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, .55fr) minmax(0, .75fr) minmax(0, .75fr) 36px;
-    gap: 5px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) 38px;
+    gap: 6px;
   }
+  .line-row > .item-picker { grid-column: 1 / -1; }
   .line-row .input { padding-inline: 4px; }
   .doc { padding: 14px; }
   .doc-head { gap: 8px; }
@@ -227,7 +228,20 @@ table.tbl th { background: #f0f4f2; font-size: .86rem; }
   .doc-meta > div:first-child { font-size: .98rem; }
   .doc-meta::before { width: 54px; height: 54px; }
   .doc-parties { gap: 8px; }
-  table.tbl { min-width: 540px; }
+  .doc table.tbl {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: .78rem;
+  }
+  .doc table.tbl th, .doc table.tbl td { padding: 7px 3px; }
+  .doc table.tbl th { font-size: .74rem; white-space: normal; }
+  .doc table.tbl th:nth-child(1), .doc table.tbl td:nth-child(1) { width: 8%; }
+  .doc table.tbl th:nth-child(2), .doc table.tbl td:nth-child(2) { width: 39%; overflow-wrap: anywhere; }
+  .doc table.tbl th:nth-child(3), .doc table.tbl td:nth-child(3) { width: 15%; }
+  .doc table.tbl th:nth-child(4), .doc table.tbl td:nth-child(4) { width: 19%; }
+  .doc table.tbl th:nth-child(5), .doc table.tbl td:nth-child(5) { width: 19%; }
+  .doc table.tbl td.num, .doc table.tbl th.num { font-size: .72rem; white-space: nowrap; }
 }
 
 @media print {
