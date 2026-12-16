@@ -84,7 +84,7 @@
     });
     L.push('------------------------');
     L.push('الإجمالي قبل الخصم: ' + App.money(t.subtotal));
-    if (t.discount) L.push('الخصم: ' + App.money(t.discount));
+    if (t.discount) L.push('الخصم' + (Number(inv.discountPct) > 0 ? ' ' + Number(inv.discountPct) + '%' : '') + ': ' + App.money(t.discount));
     if (t.tax) L.push('ضريبة ' + t.taxRate + '%: ' + App.money(t.tax));
     L.push('الإجمالي: ' + App.money(t.total) + ' ' + (d.settings.currency || ''));
     if (t.paid) {
@@ -139,7 +139,7 @@
           '<tbody>' + rows + '</tbody></table></div>' +
         '<div class="doc-totals">' +
           '<div class="tr"><span>الإجمالي قبل الخصم</span><span class="num">' + App.money(t.subtotal) + '</span></div>' +
-          (t.discount ? '<div class="tr"><span>الخصم</span><span class="num">-' + App.money(t.discount) + '</span></div>' : '') +
+          (t.discount ? '<div class="tr"><span>الخصم' + (Number(inv.discountPct) > 0 ? ' ' + Number(inv.discountPct) + '%' : '') + '</span><span class="num">-' + App.money(t.discount) + '</span></div>' : '') +
           (t.tax ? '<div class="tr"><span>ضريبة ' + t.taxRate + '%</span><span class="num">' + App.money(t.tax) + '</span></div>' : '') +
           '<div class="tr total"><span>الإجمالي</span><span class="num">' + App.money(t.total) + ' ' + esc(d.settings.currency || '') + '</span></div>' +
           (t.paid ? '<div class="tr"><span>المدفوع</span><span class="num">' + App.money(t.paid) + '</span></div>' : '') +
@@ -195,7 +195,7 @@
       var type = id === 'new-purchase' ? 'purchase' : 'sale';
       this._draft = {
         id: null, type: type, date: App.today(), partnerId: '',
-        lines: [], discount: 0,
+        lines: [], discount: 0, discountPct: 0,
         taxRate: d.settings.taxEnabled ? (Number(d.settings.taxRate) || 0) : 0,
         paid: 0, account: App.SYS.cash, notes: ''
       };
@@ -236,7 +236,8 @@
       '<div class="card">' +
         '<div class="tot-box" id="inv-totals">' +
           '<div class="tr"><span>الإجمالي قبل الخصم</span><span class="num" id="t-sub">0.00</span></div>' +
-          '<div class="tr"><span>خصم الفاتورة</span><span style="width:110px"><input class="input num" type="number" step="0.01" min="0" id="f-discount" value="' + esc(draft.discount || 0) + '"></span></div>' +
+          '<div class="tr"><span>خصم الفاتورة (مبلغ)</span><span style="width:110px"><input class="input num" type="number" step="0.01" min="0" id="f-discount" value="' + esc(draft.discount || 0) + '"></span></div>' +
+          (isSale ? '<div class="tr"><span>خصم بالنسبة %</span><span style="width:110px"><input class="input num" type="number" step="0.01" min="0" max="100" id="f-discount-pct" placeholder="0" value="' + esc(draft.discountPct || '') + '"></span></div>' : '') +
           '<div class="tr"><span>نسبة الضريبة %</span><span style="width:110px"><input class="input num" type="number" step="0.01" min="0" id="f-taxrate" value="' + esc(draft.taxRate || 0) + '"></span></div>' +
           '<div class="tr"><span>قيمة الضريبة</span><span class="num" id="t-tax">0.00</span></div>' +
           '<div class="tr big"><span>الإجمالي</span><span class="num" id="t-total">0.00</span></div>' +
@@ -292,6 +293,15 @@
       document.getElementById('t-tax').textContent = App.money(t.tax);
       document.getElementById('t-total').textContent = App.money(t.total);
       document.getElementById('t-rem').textContent = App.money(t.remaining);
+      // مزامنة خانة الخصم: النسبة هي الأصل لو مستخدمة، وإلا المبلغ هو الأصل
+      var amtEl = document.getElementById('f-discount');
+      var pctEl = document.getElementById('f-discount-pct');
+      if (amtEl && document.activeElement !== amtEl) amtEl.value = t.discount ? t.discount : '';
+      if (pctEl && document.activeElement !== pctEl) {
+        var p = Number(draft.discountPct) > 0 ? Number(draft.discountPct)
+          : (t.subtotal > 0 && t.discount > 0 ? App.r2(t.discount / t.subtotal * 100) : 0);
+        pctEl.value = p ? p : '';
+      }
     }
 
     function updateRowTotal(i) {
@@ -365,9 +375,21 @@
       draft.notes = e.target.value;
     });
     document.getElementById('f-discount').addEventListener('input', function (e) {
+      draft.discountPct = 0;
       draft.discount = Number(e.target.value) || 0;
       paintTotals();
     });
+    var pctEl = document.getElementById('f-discount-pct');
+    if (pctEl) {
+      pctEl.addEventListener('input', function (e) {
+        var v = Number(e.target.value) || 0;
+        if (v < 0) v = 0;
+        if (v > 100) v = 100;
+        draft.discountPct = v;
+        draft.discount = 0;
+        paintTotals();
+      });
+    }
     document.getElementById('f-taxrate').addEventListener('input', function (e) {
       draft.taxRate = Number(e.target.value) || 0;
       paintTotals();

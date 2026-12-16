@@ -58,7 +58,8 @@
     });
     sub = r2(sub);
     cost = r2(cost);
-    var disc = r2(Math.min(Number(inv.discount) || 0, sub));
+    var pct = Number(inv.discountPct) || 0;
+    var disc = pct > 0 ? r2(Math.min(sub * pct / 100, sub)) : r2(Math.min(Number(inv.discount) || 0, sub));
     var net = r2(sub - disc);
     var rate = Number(inv.taxRate) || 0;
     var tax = rate > 0 ? r2(net * rate / 100) : 0;

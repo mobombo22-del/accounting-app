@@ -19,7 +19,10 @@
       '<div class="card tight">' +
         '<div class="row between" style="margin-bottom:8px">' +
           '<h3 style="margin:0">المخزون</h3>' +
-          '<button class="btn sm" data-act="item-new">+ صنف</button>' +
+          '<div class="actions">' +
+            '<button class="btn sm ghost" data-act="price-import">استيراد قائمة الأسعار</button>' +
+            '<button class="btn sm" data-act="item-new">+ صنف</button>' +
+          '</div>' +
         '</div>' +
         '<div class="grid2">' +
           '<div class="kpi"><div class="k">عدد القطع</div><div class="v">' + App.qty(totalQty) + '</div></div>' +
@@ -54,6 +57,7 @@
       if (!el) return;
       var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
       if (act === 'item-new') self.itemForm(null);
+      if (act === 'price-import') self.importPriceList();
       if (act === 'item-edit') self.itemForm(App.item(d, id));
       if (act === 'item-del') {
         var used = d.invoices.some(function (inv) {
@@ -66,6 +70,83 @@
         });
       }
     });
+  };
+
+  // ---------- استيراد قائمة أسعار من ملف JSON (أسعار المورد تفضل على جهازه) ----------
+  function priceRow(r) {
+    if (!r || typeof r !== 'object') return null;
+    var name = String(r.name || '').trim();
+    if (!name) return null;
+    var sale = Number(r.salePrice) || 0;
+    var buy = Number(r.purchasePrice) || 0;
+    if (!sale && !buy) return null;
+    return {
+      name: name,
+      code: String(r.code || '').trim(),
+      unit: String(r.unit || 'قطعة').trim() || 'قطعة',
+      salePrice: sale,
+      purchasePrice: buy
+    };
+  }
+
+  function itemByCode(d, code) {
+    if (!code) return null;
+    return d.items.filter(function (x) { return String(x.code || '') === String(code); })[0] || null;
+  }
+
+  UI.importPriceList = function () {
+    var self = this;
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.style.display = 'none';
+    document.body.appendChild(input);
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      if (!f) { input.remove(); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        input.remove();
+        var parsed = null;
+        try { parsed = JSON.parse(String(reader.result)); }
+        catch (e) { self.toast('الملف مش JSON صحيح', true); return; }
+        var list = Array.isArray(parsed) ? parsed
+          : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
+        if (!list) { self.toast('الملف مش قائمة أسعار صحيحة', true); return; }
+        var rows = list.map(priceRow).filter(Boolean);
+        if (!rows.length) { self.toast('مفيش أصناف صالحة في الملف', true); return; }
+        var existing = 0;
+        rows.forEach(function (r) { if (itemByCode(self.d, r.code)) existing++; });
+        var msg = 'هيتضاف ' + (rows.length - existing) + ' صنف جديد' +
+          (existing ? '، وهيتحدّث سعر ' + existing + ' صنف موجود' : '') +
+          '. الأسعار هتتسجّل كأسعار بيع، وأسعار الشراء تفضل زي ما هي. متأكد؟';
+        self.confirm(msg, function () {
+          var added = 0, updated = 0;
+          rows.forEach(function (r) {
+            var it = itemByCode(self.d, r.code);
+            if (it) {
+              it.name = r.name;
+              it.unit = r.unit;
+              if (r.salePrice) it.salePrice = r.salePrice;
+              if (r.purchasePrice) it.purchasePrice = r.purchasePrice;
+              updated++;
+            } else {
+              App.saveItem(self.d, {
+                code: r.code, name: r.name, unit: r.unit,
+                salePrice: r.salePrice, purchasePrice: r.purchasePrice, openingQty: 0
+              });
+              added++;
+            }
+          });
+          self.save();
+          self.toast('تم استيراد ' + added + ' صنف وتحديث ' + updated);
+          self.render();
+        }, 'نعم، استورد');
+      };
+      reader.onerror = function () { input.remove(); self.toast('تعذّر قراءة الملف', true); };
+      reader.readAsText(f);
+    });
+    input.click();
   };
 
   UI.itemForm = function (it) {
