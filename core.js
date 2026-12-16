@@ -83,7 +83,7 @@
     });
   };
 
-  // Isolate the mattress size as left-to-right text so punctuation stays exactly as printed.
+  // Keep the complete item name isolated from neighboring table columns, and keep the mattress-height suffix together in RTL.
   App.itemNameHTML = function (name, size) {
     var text = String(name == null ? '' : name);
     var exactSize = String(size || '');
@@ -91,9 +91,14 @@
       var match = text.match(/\d{2,3}\*\d{2,3}(?:\/\d{2,3})?(?:\/\d{1,2})?/);
       exactSize = match ? match[0] : '';
     }
-    if (!exactSize || text.indexOf(exactSize) < 0) return App.esc(text);
+    if (!exactSize || text.indexOf(exactSize) < 0) return '<bdi dir="rtl">' + App.esc(text) + '</bdi>';
     var at = text.indexOf(exactSize);
-    return App.esc(text.slice(0, at)) + '<bdi dir="ltr" class="size-ltr">' + App.esc(exactSize) + '</bdi>' + App.esc(text.slice(at + exactSize.length));
+    var suffix = text.slice(at + exactSize.length);
+    var suffixHtml = /^\s*[—–-]\s*\d+(?:[.,]\d+)?\s*سم\s*$/.test(suffix)
+      ? '<bdi dir="rtl" style="white-space:nowrap">' + App.esc(suffix) + '</bdi>'
+      : App.esc(suffix);
+    return '<bdi dir="rtl">' + App.esc(text.slice(0, at)) +
+      '<bdi dir="ltr" class="size-ltr">' + App.esc(exactSize) + '</bdi>' + suffixHtml + '</bdi>';
   };
 
   App.uid = function (prefix) {
