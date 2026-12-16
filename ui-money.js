@@ -61,7 +61,8 @@
 
   UI.expenseForm = function (exp) {
     var self = this, d = self.d;
-    var expAccs = d.accounts.filter(function (a) { return a.type === 'expense'; });
+    // تكلفة المبيعات (5000) مش مصروف تشغيلي: بتتحسب تلقائياً من الفواتير
+    var expAccs = d.accounts.filter(function (a) { return a.type === 'expense' && a.code !== App.SYS.cogs; });
     var cash = App.cashAccounts(d);
     self.sheet({
       title: exp ? 'تعديل مصروف' : 'مصروف جديد',
