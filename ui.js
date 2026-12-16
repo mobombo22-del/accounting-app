@@ -61,7 +61,7 @@
     var self = this;
     var d = self.d;
     var hc = document.getElementById('hdr-company');
-    if (hc) hc.textContent = (d.company && d.company.name) || 'شركتي';
+    if (hc) hc.textContent = (d.company && d.company.name) || 'moragab';
     var bar = document.getElementById('sample-bar');
     if (bar) bar.hidden = !d.settings.sample;
 
@@ -386,7 +386,7 @@
     document.getElementById('company-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;
-      d.company.name = f.name.value.trim() || 'شركتي';
+      d.company.name = f.name.value.trim() || 'moragab';
       d.company.phone = f.phone.value.trim();
       d.company.address = f.address.value.trim();
       self.save();

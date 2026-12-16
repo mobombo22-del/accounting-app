@@ -531,7 +531,7 @@
 
   // تُنشئ بيانات وهمية كاملة (أصناف، عملاء، فواتير، مصروفات) موسومة كتجريبية.
   App.buildSample = function (d) {
-    d.company = { name: 'شركة تجريبية للتجارة', phone: '0100 000 0000', address: 'القاهرة — بيانات تجريبية' };
+    d.company = { name: 'moragab', phone: '0100 000 0000', address: 'القاهرة — بيانات تجريبية' };
     d.settings.sample = true;
     d.settings.taxEnabled = false;
     d.settings.taxRate = 14;

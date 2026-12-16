@@ -133,7 +133,7 @@
   App.blank = function () {
     return {
       v: App.VERSION,
-      company: { name: 'شركتي', phone: '', address: '' },
+      company: { name: 'moragab', phone: '', address: '' },
       settings: {
         currency: 'ج.م',
         taxEnabled: false,
